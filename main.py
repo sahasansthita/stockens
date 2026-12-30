@@ -77,7 +77,14 @@ clf_features = _safe_joblib_load(CLF_ARTIFACT_DIR / "nse_clf_features.joblib", [
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8001").rstrip("/")
 
-app.add_middleware(SessionMiddleware, secret_key=os.getenv("SECRET_KEY", "your_super_secret_key"))
+IS_PROD = os.getenv("VERCEL") == "1" or FRONTEND_URL.startswith("https://")
+
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.getenv("SECRET_KEY", "your_super_secret_key"),
+    same_site="lax",
+    https_only=IS_PROD,
+)
 
 # CORS middleware
 app.add_middleware(
@@ -444,7 +451,6 @@ def get_watchlist(
         if not getattr(r, "list_name", None):
             r.list_name = "Default Watchlist"
     return rows
-
 
 @app.post("/watchlist", response_model=WatchlistResponse)
 def add_to_watchlist(
