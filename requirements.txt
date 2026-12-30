@@ -16,3 +16,4 @@ scikit-learn
 langgraph
 reportlab
 python-dotenv
+email-validator
